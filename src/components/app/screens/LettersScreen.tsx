@@ -16,6 +16,9 @@ import {
   X,
   ArrowLeft,
   MessageSquareHeart,
+  FileText,
+  ExternalLink,
+  Download,
 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -49,6 +52,8 @@ interface LetterItem {
   body: string;
   promises: string[];
   closing: string;
+  attachmentUrl?: string;
+  attachmentLabel?: string;
   mood: LetterMood;
   status: LetterStatus;
   openedAt?: string;
@@ -136,6 +141,7 @@ export function LettersScreen() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [openingId, setOpeningId] = useState<string | null>(null);
   const [composerOpen, setComposerOpen] = useState(false);
+  const [pdfPreviewOpen, setPdfPreviewOpen] = useState(false);
   const [editingLetter, setEditingLetter] = useState<LetterItem | null>(null);
 
   // Composer fields
@@ -610,6 +616,56 @@ export function LettersScreen() {
                   </p>
                 </div>
 
+                {/* Original PDF Attachment */}
+                {activeLetter.attachmentUrl && (
+                  <div className="mt-4 rounded-2xl border border-[#E5A962]/40 bg-background/70 p-3.5 space-y-2.5">
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent">
+                        <FileText className="h-4 w-4" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-foreground">
+                          {activeLetter.attachmentLabel || "Original Letter PDF"}
+                        </p>
+                        <p className="text-[11px] text-muted-foreground">
+                          View or download the original handwritten-style PDF copy
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <a
+                        href={activeLetter.attachmentUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#E5A962] to-[#E07A5F] px-3.5 py-2 text-xs font-bold text-[#351f17] shadow-xs transition-transform hover:brightness-95 active:scale-95"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5" />
+                        <span>Open Original PDF</span>
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          triggerHaptic("selection");
+                          setPdfPreviewOpen(true);
+                        }}
+                        className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-xs font-semibold text-foreground hover:border-accent/40 active:scale-95"
+                      >
+                        <Eye className="h-3.5 w-3.5" />
+                        <span>Preview</span>
+                      </button>
+                      <a
+                        href={activeLetter.attachmentUrl}
+                        download="Letter-For-Aditi.pdf"
+                        className="inline-flex items-center justify-center rounded-xl border border-border bg-card p-2 text-muted-foreground hover:border-accent/40 hover:text-foreground active:scale-95"
+                        aria-label="Download original PDF"
+                        title="Download PDF"
+                      >
+                        <Download className="h-4 w-4" />
+                      </a>
+                    </div>
+                  </div>
+                )}
+
                 {/* Author Controls */}
                 {isAuthor && (
                   <div className="mt-4 space-y-3 border-t border-border/60 pt-4">
@@ -1002,6 +1058,51 @@ export function LettersScreen() {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Original PDF Preview Dialog */}
+      {activeLetter?.attachmentUrl && (
+        <Dialog open={pdfPreviewOpen} onOpenChange={setPdfPreviewOpen}>
+          <DialogContent className="w-[calc(100%-1rem)] max-w-2xl rounded-2xl border-border/70 bg-card p-4 text-foreground shadow-panel sm:p-5">
+            <DialogHeader className="text-left">
+              <DialogTitle className="font-display text-base font-bold flex items-center gap-2">
+                <FileText className="h-4 w-4 text-accent" />
+                <span>{activeLetter.attachmentLabel || "Original Letter PDF"}</span>
+              </DialogTitle>
+              <DialogDescription className="text-xs text-muted-foreground">
+                If the preview doesn’t render on your mobile browser, tap “Open in New Tab” below.
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="mt-2 overflow-hidden rounded-xl border border-border bg-background">
+              <iframe
+                src={activeLetter.attachmentUrl}
+                title={activeLetter.attachmentLabel || "Original Letter PDF"}
+                className="h-[62dvh] w-full"
+              />
+            </div>
+
+            <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
+              <a
+                href={activeLetter.attachmentUrl}
+                download="Letter-For-Aditi.pdf"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-background px-3.5 py-2 text-xs font-semibold text-foreground hover:border-accent/40"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>Download</span>
+              </a>
+              <a
+                href={activeLetter.attachmentUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#E5A962] to-[#E07A5F] px-4 py-2 text-xs font-bold text-[#351f17] shadow-xs"
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+                <span>Open in New Tab</span>
+              </a>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
 }

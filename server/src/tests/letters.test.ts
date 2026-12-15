@@ -171,6 +171,7 @@ describe("Heartfelt Letters API", () => {
     expect(listRes.body[0].title).toBe("For my Dream Girl ❤️");
     expect(listRes.body[0].status).toBe("sealed");
     expect(listRes.body[0].closing).toBe("From your Tamatar ka chillka ☺");
+    expect(listRes.body[0].attachmentUrl).toBe("/letters/aman-letter-for-aditi.pdf");
 
     // If Aman deletes it, ensureApologyLetterForCouple won't resurrect it
     await request(app)

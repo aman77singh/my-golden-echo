@@ -14,12 +14,22 @@ export const lettersRouter = Router();
 
 lettersRouter.use(requireAuth);
 
+const safeAttachmentUrlSchema = z
+  .string()
+  .trim()
+  .max(500)
+  .refine((val) => val.startsWith("/") || val.startsWith("https://"), {
+    message: "Attachment URL must be a relative path or HTTPS URL",
+  });
+
 const createLetterSchema = z.object({
   title: z.string().trim().min(1, "Title is required").max(140),
   salutation: z.string().trim().max(240).optional().default(""),
   body: z.string().trim().min(1, "Letter message is required").max(10000),
   promises: z.array(z.string().trim().min(1).max(240)).max(10).optional().default([]),
   closing: z.string().trim().max(160).optional().default(""),
+  attachmentUrl: safeAttachmentUrlSchema.optional(),
+  attachmentLabel: z.string().trim().max(120).optional(),
   mood: z.enum(["apology", "love", "missing", "gratitude"]).optional().default("apology"),
   status: z.enum(["draft", "sealed"]).optional().default("sealed"),
 });
@@ -30,6 +40,8 @@ const updateLetterSchema = z.object({
   body: z.string().trim().min(1).max(10000).optional(),
   promises: z.array(z.string().trim().min(1).max(240)).max(10).optional(),
   closing: z.string().trim().max(160).optional(),
+  attachmentUrl: safeAttachmentUrlSchema.nullable().optional(),
+  attachmentLabel: z.string().trim().max(120).nullable().optional(),
   mood: z.enum(["apology", "love", "missing", "gratitude"]).optional(),
   status: z.enum(["draft", "sealed"]).optional(),
 });
@@ -89,6 +101,8 @@ lettersRouter.post(
         body: req.body.body,
         promises: req.body.promises,
         closing: req.body.closing,
+        attachmentUrl: req.body.attachmentUrl,
+        attachmentLabel: req.body.attachmentLabel,
         mood: req.body.mood,
         status: req.body.status,
       });
@@ -147,6 +161,12 @@ lettersRouter.patch(
       if (req.body.body !== undefined) letter.body = req.body.body;
       if (req.body.promises !== undefined) letter.promises = req.body.promises;
       if (req.body.closing !== undefined) letter.closing = req.body.closing;
+      if (req.body.attachmentUrl !== undefined) {
+        letter.attachmentUrl = req.body.attachmentUrl || undefined;
+      }
+      if (req.body.attachmentLabel !== undefined) {
+        letter.attachmentLabel = req.body.attachmentLabel || undefined;
+      }
       if (req.body.mood !== undefined) letter.mood = req.body.mood;
       if (req.body.status !== undefined && letter.status !== "opened") {
         letter.status = req.body.status;

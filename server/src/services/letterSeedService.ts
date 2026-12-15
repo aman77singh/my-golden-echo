@@ -20,6 +20,8 @@ export const AMAN_APOLOGY_LETTER = {
   ].join("\n\n"),
   promises: [] as string[],
   closing: "From your Tamatar ka chillka ☺",
+  attachmentUrl: "/letters/aman-letter-for-aditi.pdf",
+  attachmentLabel: "Original Letter PDF",
   mood: "apology" as const,
   status: "sealed" as const,
 };
@@ -41,6 +43,23 @@ export async function ensureApologyLetterForCouple(
   );
 
   if (!claimedCouple) {
+    await Letter.updateOne(
+      {
+        coupleId: normalizedCoupleId,
+        title: AMAN_APOLOGY_LETTER.title,
+        $or: [
+          { attachmentUrl: { $exists: false } },
+          { attachmentUrl: null },
+          { attachmentUrl: "" },
+        ],
+      },
+      {
+        $set: {
+          attachmentUrl: AMAN_APOLOGY_LETTER.attachmentUrl,
+          attachmentLabel: AMAN_APOLOGY_LETTER.attachmentLabel,
+        },
+      }
+    );
     return false;
   }
 

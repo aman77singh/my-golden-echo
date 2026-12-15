@@ -12,6 +12,8 @@ export interface ILetterDoc extends Document {
   body: string;
   promises: string[];
   closing: string;
+  attachmentUrl?: string;
+  attachmentLabel?: string;
   mood: LetterMood;
   status: LetterStatus;
   openedAt?: Date;
@@ -31,6 +33,8 @@ const letterSchema = new Schema<ILetterDoc>(
     body: { type: String, required: true, trim: true, maxlength: 10000 },
     promises: { type: [String], default: [] },
     closing: { type: String, default: "", trim: true, maxlength: 160 },
+    attachmentUrl: { type: String, trim: true, maxlength: 500 },
+    attachmentLabel: { type: String, trim: true, maxlength: 120 },
     mood: {
       type: String,
       enum: ["apology", "love", "missing", "gratitude"],

@@ -318,6 +318,8 @@ export interface ILetter {
   body: string;
   promises: string[];
   closing: string;
+  attachmentUrl?: string;
+  attachmentLabel?: string;
   mood: LetterMood;
   status: LetterStatus;
   openedAt?: string | Date;
