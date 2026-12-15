@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import {
   Calendar,
   Sparkles,
+  Mail,
   MessageSquare,
   HeartHandshake,
   Gift,
@@ -23,6 +24,13 @@ interface MoreSheetProps {
 
 export function MoreSheet({ open, onOpenChange, onInstallApp, isInstallable }: MoreSheetProps) {
   const menuItems = [
+    {
+      icon: Mail,
+      title: "Heartfelt Letters",
+      desc: "Sealed envelopes, apologies & letters from the heart",
+      badge: "Letters",
+      to: "/app/letters",
+    },
     {
       icon: Calendar,
       title: "Shared Calendar & Countdowns",

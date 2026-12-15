@@ -304,3 +304,26 @@ export interface IDateIdea {
   pulledCount: number;
   createdAt: string | Date;
 }
+
+export type LetterMood = "apology" | "love" | "missing" | "gratitude";
+export type LetterStatus = "draft" | "sealed" | "opened";
+export type LetterResponseStatus = "none" | "listening" | "hug_needed" | "forgiven";
+
+export interface ILetter {
+  _id: string;
+  coupleId: string;
+  authorId: string | { _id: string; name: string; role: UserRole; avatarUrl?: string };
+  title: string;
+  salutation: string;
+  body: string;
+  promises: string[];
+  closing: string;
+  mood: LetterMood;
+  status: LetterStatus;
+  openedAt?: string | Date;
+  responseStatus: LetterResponseStatus;
+  responseNote?: string;
+  respondedAt?: string | Date;
+  createdAt: string | Date;
+  updatedAt: string | Date;
+}

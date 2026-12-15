@@ -14,6 +14,7 @@ import {
   Clock,
   ChevronRight,
   SmilePlus,
+  Mail,
 } from "lucide-react";
 import { toast } from "sonner";
 import { apiFetch, getStoredUser } from "@/lib/api";
@@ -166,6 +167,43 @@ export function HomeScreen() {
     queryKey: ["progress", "status"],
     queryFn: () => apiFetch("/progress/status"),
   });
+
+  // Fetch Letters for sealed-letter Home banner
+  const { data: letters = [] } = useQuery<
+    {
+      _id: string;
+      authorId: string | { _id: string; name?: string };
+      title: string;
+      status: "draft" | "sealed" | "opened";
+      responseStatus?: string;
+    }[]
+  >({
+    queryKey: ["letters"],
+    queryFn: () => apiFetch("/letters"),
+    refetchInterval: 15000,
+  });
+
+  const myUserId = coupleData?.user?._id || storedUser?.id || "";
+  const unopenedLetterFromPartner = React.useMemo(() => {
+    return letters.find((letter) => {
+      const authorId =
+        typeof letter.authorId === "string" ? letter.authorId : letter.authorId?._id;
+      return authorId && authorId !== myUserId && letter.status === "sealed";
+    });
+  }, [letters, myUserId]);
+
+  const latestRepliedLetter = React.useMemo(() => {
+    return letters.find((letter) => {
+      const authorId =
+        typeof letter.authorId === "string" ? letter.authorId : letter.authorId?._id;
+      return (
+        authorId &&
+        authorId === myUserId &&
+        letter.responseStatus &&
+        letter.responseStatus !== "none"
+      );
+    });
+  }, [letters, myUserId]);
 
   // Mutation to set mood with optimistic UI and clean error rollback
   const setMoodMutation = useMutation({
@@ -410,6 +448,71 @@ export function HomeScreen() {
           </div>
         </motion.div>
       )}
+
+      {/* Heartfelt Letters Banner */}
+      <Link to="/app/letters" className="block">
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          className={`group flex items-center justify-between gap-3 rounded-3xl border p-4 shadow-panel transition-all active:scale-[0.99] ${
+            unopenedLetterFromPartner
+              ? "border-[#E07A5F]/60 bg-gradient-to-r from-[#FFF6EB] via-[#FDEBD7] to-[#FAD8C4] text-[#34241E]"
+              : "border-border/80 bg-gradient-to-r from-card via-card to-accent/10 hover:border-accent/50"
+          }`}
+        >
+          <div className="flex min-w-0 items-center gap-3">
+            <div
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${
+                unopenedLetterFromPartner
+                  ? "bg-gradient-to-br from-[#C9563E] to-[#A63D29] text-white shadow-sm"
+                  : "bg-gradient-to-tr from-[#E5A962]/25 to-[#E07A5F]/25 text-accent"
+              }`}
+            >
+              {unopenedLetterFromPartner ? (
+                <Heart className="h-5 w-5 fill-current animate-pulse" />
+              ) : (
+                <Mail className="h-5 w-5" />
+              )}
+            </div>
+            <div className="min-w-0">
+              {unopenedLetterFromPartner ? (
+                <>
+                  <span className="inline-block rounded-full bg-[#C9563E]/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#A94731]">
+                    Sealed Letter Waiting 💌
+                  </span>
+                  <h4 className="mt-0.5 truncate font-display text-sm font-bold text-[#2D1E18]">
+                    From {partnerName}: “{unopenedLetterFromPartner.title}”
+                  </h4>
+                  <p className="text-[11px] text-[#72594E]">
+                    Tap to break the wax seal &amp; read
+                  </p>
+                </>
+              ) : (
+                <>
+                  <div className="flex items-center gap-2">
+                    <h4 className="font-display text-sm font-bold text-foreground">
+                      Heartfelt Letters
+                    </h4>
+                    {latestRepliedLetter && (
+                      <span className="rounded-full bg-rose-500/15 px-2 py-0.5 text-[10px] font-bold text-rose-600">
+                        {partnerName} replied 💕
+                      </span>
+                    )}
+                  </div>
+                  <p className="truncate text-[11px] text-muted-foreground">
+                    Write a sealed letter for {partnerName} or open saved envelopes
+                  </p>
+                </>
+              )}
+            </div>
+          </div>
+          <ChevronRight
+            className={`h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 ${
+              unopenedLetterFromPartner ? "text-[#A94731]" : "text-muted-foreground"
+            }`}
+          />
+        </motion.div>
+      </Link>
 
       {/* Mood Section: Side-by-side cards (Mine & Partner's) */}
       <section className="space-y-3">

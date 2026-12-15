@@ -20,6 +20,7 @@ import { conversationsRouter } from "./conversations.js";
 import { checkinsRouter } from "./checkins.js";
 import { surprisesRouter } from "./surprises.js";
 import { datesRouter } from "./dates.js";
+import { lettersRouter } from "./letters.js";
 
 export const apiRouter = Router();
 
@@ -43,3 +44,4 @@ apiRouter.use("/conversations", conversationsRouter);
 apiRouter.use("/checkins", checkinsRouter);
 apiRouter.use("/surprises", surprisesRouter);
 apiRouter.use("/dates", datesRouter);
+apiRouter.use("/letters", lettersRouter);

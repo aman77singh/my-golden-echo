@@ -26,6 +26,7 @@ import { Route as AppConversationRouteImport } from './routes/app/conversation'
 import { Route as AppCycleRouteImport } from './routes/app/cycle'
 import { Route as AppDatejarRouteImport } from './routes/app/datejar'
 import { Route as AppGratitudeRouteImport } from './routes/app/gratitude'
+import { Route as AppLettersRouteImport } from './routes/app/letters'
 import { Route as AppProgressRouteImport } from './routes/app/progress'
 import { Route as AppSettingsRouteImport } from './routes/app/settings'
 import { Route as AppSurprisesRouteImport } from './routes/app/surprises'
@@ -116,6 +117,11 @@ const AppGratitudeRoute = AppGratitudeRouteImport.update({
   path: '/gratitude',
   getParentRoute: () => AppRoute,
 } as any)
+const AppLettersRoute = AppLettersRouteImport.update({
+  id: '/letters',
+  path: '/letters',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppProgressRoute = AppProgressRouteImport.update({
   id: '/progress',
   path: '/progress',
@@ -154,6 +160,7 @@ export interface FileRoutesByFullPath {
   '/app/cycle': typeof AppCycleRoute
   '/app/datejar': typeof AppDatejarRoute
   '/app/gratitude': typeof AppGratitudeRoute
+  '/app/letters': typeof AppLettersRoute
   '/app/progress': typeof AppProgressRoute
   '/app/settings': typeof AppSettingsRoute
   '/app/surprises': typeof AppSurprisesRoute
@@ -176,6 +183,7 @@ export interface FileRoutesByTo {
   '/app/cycle': typeof AppCycleRoute
   '/app/datejar': typeof AppDatejarRoute
   '/app/gratitude': typeof AppGratitudeRoute
+  '/app/letters': typeof AppLettersRoute
   '/app/progress': typeof AppProgressRoute
   '/app/settings': typeof AppSettingsRoute
   '/app/surprises': typeof AppSurprisesRoute
@@ -200,6 +208,7 @@ export interface FileRoutesById {
   '/app/cycle': typeof AppCycleRoute
   '/app/datejar': typeof AppDatejarRoute
   '/app/gratitude': typeof AppGratitudeRoute
+  '/app/letters': typeof AppLettersRoute
   '/app/progress': typeof AppProgressRoute
   '/app/settings': typeof AppSettingsRoute
   '/app/surprises': typeof AppSurprisesRoute
@@ -225,6 +234,7 @@ export interface FileRouteTypes {
     | '/app/cycle'
     | '/app/datejar'
     | '/app/gratitude'
+    | '/app/letters'
     | '/app/progress'
     | '/app/settings'
     | '/app/surprises'
@@ -247,6 +257,7 @@ export interface FileRouteTypes {
     | '/app/cycle'
     | '/app/datejar'
     | '/app/gratitude'
+    | '/app/letters'
     | '/app/progress'
     | '/app/settings'
     | '/app/surprises'
@@ -270,6 +281,7 @@ export interface FileRouteTypes {
     | '/app/cycle'
     | '/app/datejar'
     | '/app/gratitude'
+    | '/app/letters'
     | '/app/progress'
     | '/app/settings'
     | '/app/surprises'
@@ -410,6 +422,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppGratitudeRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/letters': {
+      id: '/app/letters'
+      path: '/letters'
+      fullPath: '/app/letters'
+      preLoaderRoute: typeof AppLettersRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/progress': {
       id: '/app/progress'
       path: '/progress'
@@ -449,6 +468,7 @@ interface AppRouteChildren {
   AppCycleRoute: typeof AppCycleRoute
   AppDatejarRoute: typeof AppDatejarRoute
   AppGratitudeRoute: typeof AppGratitudeRoute
+  AppLettersRoute: typeof AppLettersRoute
   AppProgressRoute: typeof AppProgressRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppSurprisesRoute: typeof AppSurprisesRoute
@@ -464,6 +484,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCycleRoute: AppCycleRoute,
   AppDatejarRoute: AppDatejarRoute,
   AppGratitudeRoute: AppGratitudeRoute,
+  AppLettersRoute: AppLettersRoute,
   AppProgressRoute: AppProgressRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppSurprisesRoute: AppSurprisesRoute,

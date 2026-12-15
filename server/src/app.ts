@@ -28,6 +28,7 @@ import { conversationsRouter } from "./routes/conversations.js";
 import { checkinsRouter } from "./routes/checkins.js";
 import { surprisesRouter } from "./routes/surprises.js";
 import { datesRouter } from "./routes/dates.js";
+import { lettersRouter } from "./routes/letters.js";
 import { NotFoundError } from "./utils/errors.js";
 
 export function createApp() {
@@ -114,6 +115,7 @@ export function createApp() {
   app.use("/checkins", checkinsRouter);
   app.use("/surprises", surprisesRouter);
   app.use("/dates", datesRouter);
+  app.use("/letters", lettersRouter);
 
   // API router namespace
   app.use("/api", apiRouter);

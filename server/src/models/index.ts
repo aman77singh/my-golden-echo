@@ -10,3 +10,4 @@ export * from "./Thought.js";
 export * from "./Note.js";
 export * from "./Event.js";
 export * from "./PushSubscription.js";
+export * from "./Letter.js";

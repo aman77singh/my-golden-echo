@@ -70,6 +70,7 @@ export function connectSocket(queryClient: QueryClient): Socket | null {
     queryClient.invalidateQueries({ queryKey: ["progress"] });
     queryClient.invalidateQueries({ queryKey: ["messages"] });
     queryClient.invalidateQueries({ queryKey: ["thoughts"] });
+    queryClient.invalidateQueries({ queryKey: ["letters"] });
   });
 
   socket.on("disconnect", (reason) => {
@@ -375,6 +376,45 @@ export function connectSocket(queryClient: QueryClient): Socket | null {
     );
   });
 
+  socket.on("letter:new", (data: { actorId?: string; actorName?: string; letter?: { title?: string } }) => {
+    queryClient.invalidateQueries({ queryKey: ["letters"] });
+    notifyPartnerActivity(
+      data.actorId,
+      "A sealed letter arrived 💌",
+      data.letter?.title
+        ? `${data.actorName || "Your partner"} sealed a letter: "${data.letter.title}"`
+        : `${data.actorName || "Your partner"} left a heartfelt letter for you.`,
+    );
+  });
+
+  socket.on("letter:update", () => {
+    queryClient.invalidateQueries({ queryKey: ["letters"] });
+  });
+
+  socket.on("letter:opened", (data: { actorId?: string; actorName?: string; letter?: { title?: string } }) => {
+    queryClient.invalidateQueries({ queryKey: ["letters"] });
+    notifyPartnerActivity(
+      data.actorId,
+      "Your letter was opened 🤍",
+      data.letter?.title
+        ? `${data.actorName || "Your partner"} broke the seal on "${data.letter.title}".`
+        : `${data.actorName || "Your partner"} is reading your letter.`,
+    );
+  });
+
+  socket.on("letter:responded", (data: { actorId?: string; actorName?: string }) => {
+    queryClient.invalidateQueries({ queryKey: ["letters"] });
+    notifyPartnerActivity(
+      data.actorId,
+      "Letter reply received 💕",
+      `${data.actorName || "Your partner"} responded to your letter.`,
+    );
+  });
+
+  socket.on("letter:delete", () => {
+    queryClient.invalidateQueries({ queryKey: ["letters"] });
+  });
+
   return socket;
 }
 
@@ -397,6 +437,7 @@ if (typeof window !== "undefined") {
         registeredQueryClient.invalidateQueries({ queryKey: ["progress"] });
         registeredQueryClient.invalidateQueries({ queryKey: ["messages"] });
         registeredQueryClient.invalidateQueries({ queryKey: ["thoughts"] });
+        registeredQueryClient.invalidateQueries({ queryKey: ["letters"] });
       }
     }
   };
