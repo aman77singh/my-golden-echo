@@ -71,3 +71,4 @@ export async function ensureApologyLetterForCouple(
 
   return true;
 }
+
