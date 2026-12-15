@@ -6,6 +6,7 @@ import { createApp } from "../app.js";
 import { User } from "../models/User.js";
 import { Couple } from "../models/Couple.js";
 import { generateAccessToken } from "../services/authService.js";
+import { ensureApologyLetterForCouple } from "../services/letterSeedService.js";
 
 describe("Heartfelt Letters API", () => {
   let mongoServer: MongoMemoryServer;
@@ -154,6 +155,34 @@ describe("Heartfelt Letters API", () => {
       .set("Authorization", `Bearer ${himToken}`);
     expect(authorDeleteRes.status).toBe(200);
     expect(authorDeleteRes.body.deleted).toBe(true);
+  });
+
+  it("seeds Aman's apology letter once idempotently and does not resurrect after deletion", async () => {
+    const first = await ensureApologyLetterForCouple(coupleId);
+    const second = await ensureApologyLetterForCouple(coupleId);
+    expect(first).toBe(true);
+    expect(second).toBe(false);
+
+    const listRes = await request(app)
+      .get("/letters")
+      .set("Authorization", `Bearer ${herToken}`);
+    expect(listRes.status).toBe(200);
+    expect(listRes.body).toHaveLength(1);
+    expect(listRes.body[0].title).toBe("For my Dream Girl ❤️");
+    expect(listRes.body[0].status).toBe("sealed");
+    expect(listRes.body[0].closing).toBe("From your Tamatar ka chillka ☺");
+
+    // If Aman deletes it, ensureApologyLetterForCouple won't resurrect it
+    await request(app)
+      .delete(`/letters/${listRes.body[0]._id}`)
+      .set("Authorization", `Bearer ${himToken}`);
+    const third = await ensureApologyLetterForCouple(coupleId);
+    expect(third).toBe(false);
+
+    const afterDeleteRes = await request(app)
+      .get("/letters")
+      .set("Authorization", `Bearer ${herToken}`);
+    expect(afterDeleteRes.body).toHaveLength(0);
   });
 });
 

@@ -7,6 +7,8 @@ import { Letter } from "../models/Letter.js";
 import { emitToCouple } from "../socket.js";
 import { sendToPartner } from "../services/pushService.js";
 import { BadRequestError, ForbiddenError, NotFoundError } from "../utils/errors.js";
+import { env } from "../config/env.js";
+import { ensureApologyLetterForCouple } from "../services/letterSeedService.js";
 
 export const lettersRouter = Router();
 
@@ -14,7 +16,7 @@ lettersRouter.use(requireAuth);
 
 const createLetterSchema = z.object({
   title: z.string().trim().min(1, "Title is required").max(140),
-  salutation: z.string().trim().max(120).optional().default(""),
+  salutation: z.string().trim().max(240).optional().default(""),
   body: z.string().trim().min(1, "Letter message is required").max(10000),
   promises: z.array(z.string().trim().min(1).max(240)).max(10).optional().default([]),
   closing: z.string().trim().max(160).optional().default(""),
@@ -24,7 +26,7 @@ const createLetterSchema = z.object({
 
 const updateLetterSchema = z.object({
   title: z.string().trim().min(1).max(140).optional(),
-  salutation: z.string().trim().max(120).optional(),
+  salutation: z.string().trim().max(240).optional(),
   body: z.string().trim().min(1).max(10000).optional(),
   promises: z.array(z.string().trim().min(1).max(240)).max(10).optional(),
   closing: z.string().trim().max(160).optional(),
@@ -52,6 +54,10 @@ lettersRouter.get("/", async (req: Request, res: Response, next: NextFunction) =
   try {
     const coupleId = new Types.ObjectId(req.user!.coupleId);
     const userId = new Types.ObjectId(req.user!.id);
+
+    if (env.NODE_ENV !== "test") {
+      await ensureApologyLetterForCouple(coupleId);
+    }
 
     const letters = await Letter.find({
       coupleId,

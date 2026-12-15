@@ -3,6 +3,7 @@ import { Couple } from "../models/Couple.js";
 import { User } from "../models/User.js";
 import { env } from "../config/env.js";
 import { logger } from "../logger.js";
+import { ensureApologyLetterForCouple } from "./letterSeedService.js";
 
 export interface SeedCoupleOptions {
   herName?: string;
@@ -76,6 +77,8 @@ export async function seedCouple(options?: SeedCoupleOptions): Promise<{
     role: "him",
     shareCycle: false,
   });
+
+  await ensureApologyLetterForCouple(couple._id as any);
 
   logger.info(
     { coupleId: couple._id, herEmail: herUser.email, himEmail: himUser.email },

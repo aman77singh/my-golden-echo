@@ -27,7 +27,7 @@ const letterSchema = new Schema<ILetterDoc>(
     coupleId: { type: Schema.Types.ObjectId, ref: "Couple", required: true, index: true },
     authorId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
     title: { type: String, required: true, trim: true, maxlength: 140 },
-    salutation: { type: String, default: "", trim: true, maxlength: 120 },
+    salutation: { type: String, default: "", trim: true, maxlength: 240 },
     body: { type: String, required: true, trim: true, maxlength: 10000 },
     promises: { type: [String], default: [] },
     closing: { type: String, default: "", trim: true, maxlength: 160 },

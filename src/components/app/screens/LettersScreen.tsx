@@ -555,7 +555,7 @@ export function LettersScreen() {
 
                 {/* Salutation */}
                 {activeLetter.salutation && (
-                  <p className="mt-4 font-script text-2xl font-semibold text-accent">
+                  <p className="mt-4 whitespace-pre-line font-script text-2xl font-semibold text-accent">
                     {activeLetter.salutation}
                   </p>
                 )}
